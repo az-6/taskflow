@@ -1,0 +1,32 @@
+name: app-backend
+services:
+  app-backend-1:
+    container_name: app-backend-1
+    image: app-backend:latest
+    build: .
+    env_file:
+      - .env
+    restart: unless-stopped
+    mem_limit: 1g
+    mem_reservation: 768m
+    cpus: 0.3
+    networks:
+      - flexeet-network
+  
+  app-backend-2:
+    container_name: app-backend-2
+    image: app-backend:latest
+    env_file:
+      - .env
+    restart: unless-stopped
+    mem_limit: 1g
+    mem_reservation: 768m
+    cpus: 0.3
+    networks:
+      - flexeet-network
+    depends_on:
+      - app-backend-1
+
+networks:
+  flexeet-network:
+    external: true

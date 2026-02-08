@@ -1,0 +1,18 @@
+name: app-frontend
+services:
+  app-frontend-1:
+    container_name: app-frontend-1
+    build: .
+    image: app-frontend:latest
+    env_file:
+      - .env
+    restart: unless-stopped
+    mem_limit: 1.5g
+    mem_reservation: 1g
+    cpus: 0.5
+    networks:
+      - flexeet-network
+
+networks:
+  flexeet-network:
+    external: true
