@@ -1,26 +1,29 @@
-const { auth } = require("../config/auth");
-const { fromNodeHeaders } = require("better-auth/node");
+const { auth } = require('../config/auth');
+const { fromNodeHeaders } = require('better-auth/node');
 
-const authMiddleware = async (req, res, next) => {
+/**
+ * Middleware to require a valid Better Auth session.
+ * Injects `req.user` and `req.session` on success.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ */
+const requireAuth = async (req, res, next) => {
     try {
         const session = await auth.api.getSession({
-            headers: fromNodeHeaders(req.headers)
+            headers: fromNodeHeaders(req.headers),
         });
 
-        if (!session) {
-            return res.status(401).json({ message: "Unauthorized" });
+        if (!session?.user) {
+            return res.status(401).json({ success: false, message: 'Unauthorized. Please log in.' });
         }
 
-        // Attach user info to headers or req object for controllers to use
-        // Note: In Express, we can modify req object.
-        // The controller currently expects req.headers['user-id'].
-        req.headers['user-id'] = session.user.id;
-
+        req.user = session.user;
+        req.session = session.session;
         next();
     } catch (error) {
-        console.error("Auth Middleware Error:", error);
-        return res.status(401).json({ message: "Unauthorized" });
+        return res.status(401).json({ success: false, message: 'Unauthorized. Please log in.' });
     }
 };
 
-module.exports = { authMiddleware };
+module.exports = { requireAuth };
